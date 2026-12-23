@@ -21,6 +21,8 @@ class Track:
 
 
 class Player:
+    TRACK_GAP = 2.5
+
     def __init__(self, tracks, *, edition_id, copy_id, clock=monotonic, wall=time):
         self.tracks = tuple(tracks)
         if not self.tracks or len({t.id for t in self.tracks}) != len(self.tracks):
@@ -40,6 +42,7 @@ class Player:
         self.events = []
         self.anchor = None
         self.attempt = None
+        self.gap_remaining = 0.0
 
     @property
     def track(self):
@@ -55,6 +58,7 @@ class Player:
     def _start(self, at, wall):
         self.anchor = at
         self.state = "playing"
+        self.gap_remaining = 0.0
         self.attempt = dict(id=str(uuid4()), listened=0.0, started_at=wall, scrobbled=False)
         self._event("now_playing", started_at=wall)
 
@@ -75,11 +79,21 @@ class Player:
         self.anchor = None
 
     def tick(self):
-        if self.state != "playing":
+        if self.state not in ("playing", "gap"):
             return
         now, wall_now = self.clock(), self.wall()
         delta = max(0.0, now - self.anchor)
-        while self.state == "playing":
+        while self.state in ("playing", "gap"):
+            if self.state == "gap":
+                used = min(delta, self.gap_remaining)
+                self.gap_remaining -= used
+                delta -= used
+                self.anchor = now
+                if self.gap_remaining > 0:
+                    break
+                self._start(now - delta, wall_now - delta)
+                if delta == 0:
+                    break
             d = self.track.duration
             remaining = float("inf") if d is None else max(0.0, d - self.position)
             used = min(delta, remaining)
@@ -100,13 +114,15 @@ class Player:
             if self.track.side != side:
                 self.state = "flip"
                 break  # No elapsed time is carried into the next side.
-            self._start(now - delta, boundary)
+            self.state = "gap"
+            self.gap_remaining = self.TRACK_GAP
+            self.anchor = now - delta
             if delta == 0:
                 break
 
     def play(self):
         self.tick()
-        if self.state == "playing":
+        if self.state in ("playing", "gap"):
             return
         if self.state == "finished":
             self.index, self.position = 0, 0.0
@@ -117,6 +133,10 @@ class Player:
         if self.state == "playing":
             self._end(self.wall())
             self.state = "stopped"
+        elif self.state == "gap":
+            self.state = "stopped"
+            self.gap_remaining = 0.0
+            self.anchor = None
 
     def select(self, track_id):
         index = next((i for i, t in enumerate(self.tracks) if t.id == track_id), None)
@@ -142,7 +162,7 @@ class Player:
     def status(self):
         self.tick()
         return dict(state=self.state, track_id=self.track.id, side=self.track.side,
-                    position=self.position, duration=self.track.duration,
+                    position=self.position, duration=self.track.duration, gap_remaining=self.gap_remaining,
                     play_label="Play Side " + self.track.side if self.state == "flip" else
                     "Play Again" if self.state == "finished" else "Play")
 

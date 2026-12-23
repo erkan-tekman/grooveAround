@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grooveAround</title><link rel="stylesheet" href="/around.css"><link rel="stylesheet" href="/player.css">
+</head>
+<body>
+<header><a class="brand" href="/"><span class="brand-root">groove</span><span class="brand-suffix">Around</span></a><span class="around-meta" id="connection">Demo</span></header>
+<main>
+<section class="now"><div class="current"><h1 class="around-title" id="title">—</h1><p class="around-secondary" id="artist">—</p><div class="times"><span id="elapsed">0:00</span><span id="duration">—</span></div><input type="range" id="position" min="0" max="1" value="0" step="1" aria-label="Track position" disabled><div class="controls"><button class="around-action" id="play">Play</button><button class="around-action" id="stop">Stop</button></div><p role="status" id="state" class="around-meta"></p></div><div class="around-cover placeholder" aria-label="Demo artwork"><span class="record"></span></div></section>
+<section><h2 class="around-title" id="album">Demo record</h2><p class="around-secondary">Demo Artist</p><div id="tracks"></div></section>
+</main>
+<script src="/app.js"></script>
+</body></html>

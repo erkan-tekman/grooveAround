@@ -1,0 +1,65 @@
+/* jukeAround shared web design system v1. Canonical source: discAround/static/around.css.
+   Consumers vendor this file byte-for-byte; app layouts stay separate. */
+:root {
+    color-scheme: dark;
+    --bg: #141414;
+    --panel: #242424;
+    --line: #333;
+    --text: #ededed;
+    --muted: #999;
+    --secondary: #b5b5b5;
+    --accent: #dedede;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    margin: 0 auto;
+    padding: max(16px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 600px) { body { padding-top: 24px; } }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+@font-face {
+    font-family: "Around Wordmark Bold";
+    src: local("Futura Bold"), local("Futura-Bold");
+    font-weight: 700;
+}
+@font-face {
+    font-family: "Around Wordmark Light";
+    src: local("Futura Light"), local("Futura-Light");
+    font-weight: 300;
+}
+.brand { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.025em; color: var(--text); white-space: nowrap; text-decoration: none; }
+.brand-root { font-family: "Around Wordmark Bold", -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 700; }
+.brand-suffix { font-family: "Around Wordmark Light", -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 300; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; border: 0; }
+button:disabled { opacity: .35; cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #aaa; outline-offset: 3px; }
+svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.around-action {
+    background: var(--panel); border: 0; border-radius: 9px;
+    min-height: 44px; padding: 10px 12px; font-size: 14px;
+    color: var(--text);
+}
+.around-action:active:not(:disabled) { background: #454545; }
+@media (hover: hover) { .around-action:hover:not(:disabled) { background: #303030; } }
+.around-tab { background: transparent; border: 0; border-radius: 6px; min-height: 44px; padding: 10px 12px; color: var(--secondary); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.around-tab[aria-pressed="true"] { background: #2c2c2c; color: var(--text); font-weight: 600; }
+.around-field { font: inherit; font-size: 14px; color: var(--text); border: 0; border-radius: 8px; background: var(--panel); min-height: 44px; padding: 10px 12px; }
+.around-field::placeholder { color: var(--muted); }
+.section-title, .around-section-title { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 10px; }
+.around-title { font-size: 21px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; margin: 0 0 7px; }
+.around-secondary { font-size: 16px; color: var(--secondary); margin: 0 0 7px; }
+.around-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.around-cover { aspect-ratio: 1; border-radius: 8px; background: #202020; overflow: hidden; }
+.around-list-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #282828; border-radius: 0; padding: 10px 9px; font-size: 14px; }
+.around-list-row:active { background: #363636; }
+.around-list-row.active { background: #2c2c2c; border-radius: 6px; border-bottom-color: transparent; }
+.around-dialog { color: var(--text); background: var(--bg); border: 0; padding: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: auto; }
+.around-dialog::backdrop { background: var(--bg); }

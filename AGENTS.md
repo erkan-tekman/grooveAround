@@ -1,0 +1,2 @@
+# grooveAround operating instructions
+Scope this repository and explicitly related crateAround / jukeAround integration issues. Read docs and relevant issues before work, use feature branches and small reviewed changes, tests and linked PRs. Do not mark unmerged or unaccepted work done. No main merge, production deployment, secrets, or infrastructure changes without owner approval. Preserve crateAround as catalog authority. No audio automation. Keep credentials and real collection data out of Git, and use canonical discAround web CSS byte for byte.

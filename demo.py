@@ -1,5 +1,8 @@
-"""Local-only prototype with synthetic metadata and no external delivery."""
+"""Synthetic preview with no external delivery. TLS required for LAN binding."""
+import argparse
+import ipaddress
 import json
+import ssl
 import threading
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +23,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type",content_type)
         self.send_header("Content-Length",str(len(data)))
         self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -27,6 +32,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send(json.dumps(data).encode(),"application/json",status)
 
     def do_GET(self):
+        if self.path=="/api/health":
+            self.json({"status":"ok","mode":"demo"}); return
         if self.path=="/api/status":
             with LOCK:
                 self.json(PLAYER.status())
@@ -42,6 +49,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path!="/api/control": self.json({"error":"Not found"},404); return
+        if self.headers.get_content_type()!="application/json":
+            self.json({"error":"JSON required"},415); return
+        origin=self.headers.get("Origin")
+        if origin and origin not in self.server.allowed_origins:
+            self.json({"error":"Invalid origin"},403); return
         try:
             size=int(self.headers.get("Content-Length","0"))
             if not 0<size<=4096: raise ValueError("Invalid request length")
@@ -67,8 +79,29 @@ def observe():
 
 DONE=threading.Event()
 if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--bind",default="127.0.0.1")
+    parser.add_argument("--port",type=int,default=8765)
+    parser.add_argument("--cert")
+    parser.add_argument("--key")
+    parser.add_argument("--origin",action="append",default=[])
+    args=parser.parse_args()
+    if bool(args.cert)!=bool(args.key):
+        parser.error("Certificate and key must be provided together")
+    if not ipaddress.ip_address(args.bind).is_loopback and not args.cert:
+        parser.error("LAN binding requires TLS")
+    if ipaddress.ip_address(args.bind).is_unspecified:
+        parser.error("Bind to a specific IP")
+    server=ThreadingHTTPServer((args.bind,args.port),Handler)
+    server.allowed_origins=set(args.origin) | {f"{'https' if args.cert else 'http'}://{args.bind}:{args.port}"}
+    if args.cert:
+        ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.minimum_version=ssl.TLSVersion.TLSv1_2
+        ctx.load_cert_chain(args.cert,args.key)
+        server.socket=ctx.wrap_socket(server.socket,server_side=True)
     threading.Thread(target=observe,daemon=True).start()
     try:
-        ThreadingHTTPServer(("127.0.0.1",8765),Handler).serve_forever()
+        server.serve_forever()
     finally:
         DONE.set()
+        server.server_close()
